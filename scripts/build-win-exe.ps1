@@ -2,7 +2,7 @@ param(
     [switch]$SkipRuntimeBundle,
     [switch]$SkipMysqlBundle,
     [string]$MysqlZipPath = "",
-    [string]$MysqlZipUrl = "https://dev.mysql.com/get/Downloads/MySQL-8.0/mysql-8.0.46-winx64.zip"
+    [string]$MysqlZipUrl = "https://cdn.mysql.com//Downloads/MySQL-8.0/mysql-8.0.46-winx64.zip"
 )
 
 $ErrorActionPreference = "Stop"
@@ -33,9 +33,20 @@ function Assert-File {
     }
 }
 
+function Invoke-Native {
+    param(
+        [string]$FilePath,
+        [string[]]$Arguments
+    )
+    & $FilePath @Arguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "$FilePath failed with exit code $LASTEXITCODE"
+    }
+}
+
 Write-Host "==> Building Spring Boot backend"
 Push-Location $Backend
-mvn -B -DskipTests package
+Invoke-Native "mvn" @("-B", "-DskipTests", "package")
 Pop-Location
 
 New-Item -ItemType Directory -Force -Path $BackendResources | Out-Null
@@ -52,13 +63,16 @@ if (-not $SkipRuntimeBundle) {
     } else {
         $Jlink = Join-Path $JavaHome "bin/jlink.exe"
         if (Test-Path $Jlink) {
-            Reset-Directory $RuntimeResources
-            & $Jlink `
-                --add-modules java.base,java.desktop,java.logging,java.management,java.naming,java.net.http,java.sql,jdk.crypto.ec `
-                --output $RuntimeResources `
-                --strip-debug `
-                --no-man-pages `
-                --no-header-files
+            if (Test-Path $RuntimeResources) {
+                Remove-Item $RuntimeResources -Recurse -Force
+            }
+            Invoke-Native $Jlink @(
+                "--add-modules", "java.base,java.desktop,java.logging,java.management,java.naming,java.net.http,java.sql,jdk.crypto.ec",
+                "--output", $RuntimeResources,
+                "--strip-debug",
+                "--no-man-pages",
+                "--no-header-files"
+            )
         } else {
             throw "jlink.exe not found under JAVA_HOME. Use a full JDK 17 or pass -SkipRuntimeBundle."
         }
@@ -100,13 +114,13 @@ if (-not $SkipMysqlBundle) {
 Write-Host "==> Installing desktop dependencies"
 Push-Location $Desktop
 if (Test-Path "package-lock.json") {
-    npm ci
+    Invoke-Native "npm" @("ci")
 } else {
-    npm install
+    Invoke-Native "npm" @("install")
 }
 
 Write-Host "==> Packaging Windows exe"
-npm run package:win
+Invoke-Native "npm" @("run", "package:win")
 Pop-Location
 
 Write-Host "Build output: $Desktop\release"
