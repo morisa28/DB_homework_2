@@ -1,6 +1,6 @@
 # 图书管理系统
 
-这是一个数据库课程大作业项目框架，面向“图书管理系统”选题。项目采用 Spring Boot 3 + MySQL 8 + Vue 3 + Electron，支持后续打包为本地 Windows 桌面 exe。
+这是一个数据库课程大作业项目框架，面向“图书管理系统”选题。项目采用 Spring Boot 3 + MySQL 8 + Vue 3 + Electron，支持打包为本地 Windows 桌面 exe。Windows 安装包可以内置 Java runtime、后端 jar、初始化 SQL 和便携版 MySQL，运行端无需 Docker Desktop。
 
 ## 项目结构
 
@@ -67,7 +67,37 @@ MySQL：127.0.0.1:3308
 .\scripts\build-win-exe.ps1
 ```
 
-脚本会构建后端 jar、构建桌面端并调用 electron-builder 生成 Windows 安装包。MySQL 仍由 Docker Compose 提供；启动 exe 前请先执行：
+脚本会完成以下工作：
+
+- 构建 Spring Boot 后端 jar，并复制到 `library-desktop/resources/backend/`
+- 使用 `jlink` 从本机 JDK 17 生成内置 Java runtime，并复制到 `library-desktop/resources/runtime/`
+- 下载或读取 MySQL 8 Windows ZIP 版，复制为 `library-desktop/resources/mysql/`
+- 复制 `schema.sql` 和 `data.sql` 到 `library-desktop/resources/sql/`
+- 构建 Vue 前端并调用 electron-builder 生成 Windows 安装包
+
+默认 MySQL ZIP 下载地址为 MySQL 官方下载地址。若演示环境无法联网，可先手动下载 ZIP，然后执行：
+
+```powershell
+.\scripts\build-win-exe.ps1 -MysqlZipPath "D:\downloads\mysql-8.0.46-winx64.zip"
+```
+
+如果暂时只想测试打包流程，也可以跳过内置依赖，但生成的 exe 会回退到系统环境：
+
+```powershell
+.\scripts\build-win-exe.ps1 -SkipRuntimeBundle -SkipMysqlBundle
+```
+
+打包后的 exe 启动时会优先使用内置 Java runtime 和便携版 MySQL。首次启动会在用户数据目录中初始化 MySQL 数据目录、执行建表和种子数据脚本，然后启动后端服务。默认内置 MySQL 端口为 `33306`，可通过环境变量 `EMBEDDED_MYSQL_PORT` 调整。
+
+## 运行端依赖
+
+正常执行完整打包脚本后，运行端无需 Docker Desktop，也不需要用户手动安装 Java 或 MySQL。仍需注意：
+
+- 安装目录和用户数据目录需要有写入权限
+- `18080` 和 `33306` 端口不能被其他程序占用
+- 极少数干净 Windows 环境可能缺少 MySQL 所需的 Microsoft Visual C++ Runtime，需要安装对应运行库
+
+Docker Compose 仍保留为开发模式的数据库启动方式：
 
 ```powershell
 docker compose up -d mysql
@@ -77,6 +107,7 @@ docker compose up -d mysql
 
 ```bash
 node scripts/verify-project.mjs
+node scripts/verify-embedded-runtime.mjs
 docker compose config --quiet
 ```
 
@@ -91,4 +122,3 @@ docker compose config --quiet
 - `05-测试和评价.md`
 - `06-实验总结.md`
 - `presentation-outline.md`
-

@@ -3,8 +3,11 @@ dist/
 dist-electron/
 release/
 target/
+.build-cache/
 library-desktop/resources/backend/
 library-desktop/resources/runtime/
+library-desktop/resources/mysql/
+library-desktop/resources/sql/
 .idea/
 .vscode/
 *.log

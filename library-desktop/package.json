@@ -8,7 +8,8 @@
     "dev": "node node_modules/vite/bin/vite.js --host 127.0.0.1",
     "build": "node node_modules/vite/bin/vite.js build",
     "electron": "node node_modules/electron/cli.js .",
-    "package:win": "npm run build && node node_modules/electron-builder/cli.js --win nsis"
+    "package:win": "npm run build && node node_modules/electron-builder/cli.js --win nsis",
+    "verify:embedded": "node ../scripts/verify-embedded-runtime.mjs"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
@@ -44,6 +45,16 @@
       {
         "from": "resources/runtime",
         "to": "runtime",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "resources/mysql",
+        "to": "mysql",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "resources/sql",
+        "to": "sql",
         "filter": ["**/*"]
       }
     ],
