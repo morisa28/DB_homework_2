@@ -3,7 +3,7 @@
     <section class="login-panel">
       <div>
         <h1>图书管理系统</h1>
-        <p>用于数据库课程大作业的本地图书管理桌面端。</p>
+        <p>面向读者自助注册与馆员管理的本地图书管理平台。</p>
       </div>
       <el-form :model="form" label-position="top" @submit.prevent="submit">
         <el-form-item label="用户名">
@@ -14,6 +14,10 @@
         </el-form-item>
         <el-button type="primary" size="large" :loading="loading" @click="submit">登录系统</el-button>
       </el-form>
+      <div class="auth-actions">
+        <span>还没有读者账号？</span>
+        <el-button link type="primary" @click="router.push('/register')">读者自助注册</el-button>
+      </div>
       <div class="demo-account">演示账号：admin / admin123456</div>
     </section>
   </main>
@@ -41,4 +45,3 @@ async function submit() {
   }
 }
 </script>
-

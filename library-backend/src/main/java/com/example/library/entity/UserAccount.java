@@ -16,10 +16,10 @@ public class UserAccount {
     private String password;
     private String realName;
     private Integer role;
+    private Long readerId;
     private Integer status;
     private Integer sessionVersion;
     private LocalDateTime lastLoginTime;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 }
-

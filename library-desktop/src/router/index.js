@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 
 const routes = [
   { path: '/login', name: 'login', component: () => import('../views/Login.vue') },
+  { path: '/register', name: 'register', component: () => import('../views/Register.vue') },
   { path: '/', name: 'dashboard', component: () => import('../views/Dashboard.vue'), meta: { requiresAuth: true } },
   { path: '/books', name: 'books', component: () => import('../views/Books.vue'), meta: { requiresAuth: true } },
   { path: '/readers', name: 'readers', component: () => import('../views/Readers.vue'), meta: { requiresAuth: true } },
@@ -18,11 +19,10 @@ router.beforeEach((to) => {
   if (to.meta.requiresAuth && !token) {
     return '/login'
   }
-  if (to.path === '/login' && token) {
+  if ((to.path === '/login' || to.path === '/register') && token) {
     return '/'
   }
   return true
 })
 
 export default router
-

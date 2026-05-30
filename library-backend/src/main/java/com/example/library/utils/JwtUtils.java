@@ -27,13 +27,14 @@ public class JwtUtils {
         this.expirationMinutes = expirationMinutes;
     }
 
-    public String generateToken(Long id, String username, String realName, Integer role, Integer sessionVersion) {
+    public String generateToken(Long id, String username, String realName, Integer role, Long readerId, Integer sessionVersion) {
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(String.valueOf(id))
                 .claim("username", username)
                 .claim("realName", realName)
                 .claim("role", role)
+                .claim("readerId", readerId)
                 .claim("sessionVersion", sessionVersion)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusSeconds(expirationMinutes * 60)))
@@ -53,6 +54,7 @@ public class JwtUtils {
                     claims.get("username", String.class),
                     claims.get("realName", String.class),
                     claims.get("role", Integer.class),
+                    claims.get("readerId", Long.class),
                     claims.get("sessionVersion", Integer.class)
             );
         } catch (Exception e) {
@@ -60,4 +62,3 @@ public class JwtUtils {
         }
     }
 }
-

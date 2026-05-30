@@ -26,16 +26,18 @@ public interface BorrowRecordMapper extends BaseMapper<BorrowRecord> {
             INNER JOIN book_copy bc ON br.copy_id = bc.id
             INNER JOIN book b ON bc.book_id = b.id
             INNER JOIN user_account ua ON br.operator_id = ua.id
-            WHERE #{keyword} IS NULL
+            WHERE (#{readerId} IS NULL OR br.reader_id = #{readerId})
+              AND (#{keyword} IS NULL
                OR #{keyword} = ''
                OR r.name LIKE CONCAT('%', #{keyword}, '%')
                OR r.reader_no LIKE CONCAT('%', #{keyword}, '%')
                OR b.title LIKE CONCAT('%', #{keyword}, '%')
-               OR br.borrow_no LIKE CONCAT('%', #{keyword}, '%')
+               OR br.borrow_no LIKE CONCAT('%', #{keyword}, '%'))
             ORDER BY br.borrow_time DESC
             LIMIT #{size} OFFSET #{offset}
             """)
     List<BorrowRecordVO> selectBorrowRecordPage(@Param("keyword") String keyword,
+                                                @Param("readerId") Long readerId,
                                                 @Param("offset") long offset,
                                                 @Param("size") long size);
 
@@ -45,13 +47,13 @@ public interface BorrowRecordMapper extends BaseMapper<BorrowRecord> {
             INNER JOIN reader r ON br.reader_id = r.id
             INNER JOIN book_copy bc ON br.copy_id = bc.id
             INNER JOIN book b ON bc.book_id = b.id
-            WHERE #{keyword} IS NULL
+            WHERE (#{readerId} IS NULL OR br.reader_id = #{readerId})
+              AND (#{keyword} IS NULL
                OR #{keyword} = ''
                OR r.name LIKE CONCAT('%', #{keyword}, '%')
                OR r.reader_no LIKE CONCAT('%', #{keyword}, '%')
                OR b.title LIKE CONCAT('%', #{keyword}, '%')
-               OR br.borrow_no LIKE CONCAT('%', #{keyword}, '%')
+               OR br.borrow_no LIKE CONCAT('%', #{keyword}, '%'))
             """)
-    Long countBorrowRecords(@Param("keyword") String keyword);
+    Long countBorrowRecords(@Param("keyword") String keyword, @Param("readerId") Long readerId);
 }
-

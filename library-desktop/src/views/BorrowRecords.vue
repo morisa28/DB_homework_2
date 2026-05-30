@@ -4,7 +4,7 @@
       <h1>借阅记录</h1>
       <div class="toolbar">
         <el-input v-model="query.keyword" clearable placeholder="搜索读者、图书或借阅号" style="width: 280px" @keyup.enter="load" />
-        <el-button type="primary" @click="openBorrowDialog">新增借阅</el-button>
+        <el-button v-if="!isReader" type="primary" @click="openBorrowDialog">新增借阅</el-button>
       </div>
     </div>
     <el-table class="panel" :data="records" v-loading="loading">
@@ -19,7 +19,7 @@
           <el-tag :type="statusType(row.status)">{{ statusText(row.status) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="220" fixed="right">
+      <el-table-column v-if="!isReader" label="操作" width="220" fixed="right">
         <template #default="{ row }">
           <el-button size="small" :disabled="!isOpen(row.status)" @click="returnRecord(row)">归还</el-button>
           <el-button size="small" :disabled="row.status !== 0" @click="renewRecord(row)">续借</el-button>
@@ -93,6 +93,8 @@ import {
   returnBorrowRecord
 } from '../api'
 
+const currentUser = JSON.parse(localStorage.getItem('user') || 'null')
+const isReader = currentUser?.role === 3
 const loading = ref(false)
 const submitting = ref(false)
 const copyLoading = ref(false)

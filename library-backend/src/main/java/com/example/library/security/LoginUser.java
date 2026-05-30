@@ -12,6 +12,6 @@ public class LoginUser {
     private String username;
     private String realName;
     private Integer role;
+    private Long readerId;
     private Integer sessionVersion;
 }
-

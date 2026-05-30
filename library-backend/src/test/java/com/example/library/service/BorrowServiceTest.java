@@ -46,7 +46,7 @@ class BorrowServiceTest {
     @BeforeEach
     void setUp() {
         borrowService = new BorrowService(borrowRecordMapper, readerMapper, bookCopyMapper, operationLogMapper);
-        UserContext.set(new LoginUser(2L, "librarian", "值班馆员", 2, 0));
+        UserContext.set(new LoginUser(2L, "librarian", "值班馆员", 2, null, 0));
     }
 
     @AfterEach

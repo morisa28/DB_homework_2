@@ -169,6 +169,10 @@ body {
   gap: 22px;
 }
 
+.register-panel {
+  width: 520px;
+}
+
 .login-panel h1 {
   margin: 0 0 8px;
 }
@@ -182,4 +186,17 @@ body {
 
 .login-panel .el-button {
   width: 100%;
+}
+
+.auth-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #667085;
+}
+
+.auth-actions .el-button {
+  width: auto;
+  padding: 0;
 }

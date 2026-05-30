@@ -43,6 +43,7 @@ public class JwtAuthInterceptor implements HandlerInterceptor {
                 account.getUsername(),
                 account.getRealName(),
                 account.getRole(),
+                account.getReaderId(),
                 currentVersion
         );
         UserContext.set(current);
@@ -62,4 +63,3 @@ public class JwtAuthInterceptor implements HandlerInterceptor {
         UserContext.clear();
     }
 }
-

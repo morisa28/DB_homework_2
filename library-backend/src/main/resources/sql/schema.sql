@@ -18,14 +18,17 @@ CREATE TABLE user_account (
     username VARCHAR(50) NOT NULL,
     password VARCHAR(255) NOT NULL,
     real_name VARCHAR(50) NOT NULL,
-    role TINYINT NOT NULL DEFAULT 1 COMMENT '1 管理员，2 馆员',
+    role TINYINT NOT NULL DEFAULT 1 COMMENT '1 管理员，2 馆员，3 读者',
+    reader_id BIGINT COMMENT '读者账号关联 reader.id；管理员和馆员为空',
     status TINYINT NOT NULL DEFAULT 1 COMMENT '0 禁用，1 正常',
     session_version INT NOT NULL DEFAULT 0,
     last_login_time DATETIME,
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY uk_user_account_username (username),
-    CONSTRAINT ck_user_account_role CHECK (role IN (1, 2)),
+    KEY idx_user_account_reader (reader_id),
+    CONSTRAINT ck_user_account_role CHECK (role IN (1, 2, 3)),
+    CONSTRAINT ck_user_account_reader_binding CHECK ((role = 3 AND reader_id IS NOT NULL) OR (role <> 3 AND reader_id IS NULL)),
     CONSTRAINT ck_user_account_status CHECK (status IN (0, 1)),
     CONSTRAINT ck_user_account_session_version CHECK (session_version >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统用户表';
@@ -42,12 +45,16 @@ CREATE TABLE reader (
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY uk_reader_no (reader_no),
+    UNIQUE KEY uk_reader_phone (phone),
     KEY idx_reader_name (name),
     KEY idx_reader_status (status),
     CONSTRAINT ck_reader_gender CHECK (gender IS NULL OR gender IN (0, 1, 2)),
     CONSTRAINT ck_reader_status CHECK (status IN (0, 1)),
     CONSTRAINT ck_reader_max_borrow CHECK (max_borrow_count > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='读者表';
+
+ALTER TABLE user_account
+    ADD CONSTRAINT fk_user_account_reader FOREIGN KEY (reader_id) REFERENCES reader(id);
 
 CREATE TABLE book_category (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
@@ -138,4 +145,3 @@ CREATE TABLE operation_log (
     KEY idx_operation_module_action (module, action, create_time),
     CONSTRAINT fk_operation_user FOREIGN KEY (operator_id) REFERENCES user_account(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统操作审计日志表';
-

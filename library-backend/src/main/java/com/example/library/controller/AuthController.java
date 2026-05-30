@@ -2,10 +2,12 @@ package com.example.library.controller;
 
 import com.example.library.common.Result;
 import com.example.library.dto.LoginDTO;
+import com.example.library.dto.ReaderRegisterDTO;
 import com.example.library.entity.UserAccount;
 import com.example.library.exception.BusinessException;
 import com.example.library.mapper.UserAccountMapper;
 import com.example.library.security.UserContext;
+import com.example.library.service.AuthService;
 import com.example.library.utils.JwtUtils;
 import com.example.library.vo.LoginVO;
 import com.example.library.vo.UserVO;
@@ -27,6 +29,7 @@ public class AuthController {
     private final UserAccountMapper userAccountMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtils jwtUtils;
+    private final AuthService authService;
 
     @PostMapping("/login")
     public Result<LoginVO> login(@Valid @RequestBody LoginDTO dto) {
@@ -45,19 +48,24 @@ public class AuthController {
                 account.getUsername(),
                 account.getRealName(),
                 account.getRole(),
+                account.getReaderId(),
                 version
         );
         return Result.ok(new LoginVO(token, toUserVO(account)));
     }
 
+    @PostMapping("/register")
+    public Result<LoginVO> register(@Valid @RequestBody ReaderRegisterDTO dto) {
+        return Result.ok(authService.registerReader(dto));
+    }
+
     @GetMapping("/me")
     public Result<UserVO> me() {
         var current = UserContext.get();
-        return Result.ok(new UserVO(current.getId(), current.getUsername(), current.getRealName(), current.getRole()));
+        return Result.ok(new UserVO(current.getId(), current.getUsername(), current.getRealName(), current.getRole(), current.getReaderId()));
     }
 
     private UserVO toUserVO(UserAccount account) {
-        return new UserVO(account.getId(), account.getUsername(), account.getRealName(), account.getRole());
+        return new UserVO(account.getId(), account.getUsername(), account.getRealName(), account.getRole(), account.getReaderId());
     }
 }
-

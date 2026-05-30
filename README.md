@@ -1,6 +1,6 @@
 # 图书管理系统
 
-这是一个数据库课程大作业项目框架，面向“图书管理系统”选题。项目采用 Spring Boot 3 + MySQL 8 + Vue 3 + Electron，支持打包为本地 Windows 桌面 exe。Windows 安装包可以内置 Java runtime、后端 jar、初始化 SQL 和便携版 MySQL，运行端无需 Docker Desktop。
+这是一个数据库课程大作业项目框架，面向“图书管理系统”选题。项目采用 Spring Boot 3 + MySQL 8 + Vue 3 + Electron，支持读者自助注册、账号登录、图书查询、借阅记录查询和馆员借还书业务，并可打包为本地 Windows 桌面 exe。Windows 安装包可以内置 Java runtime、后端 jar、初始化 SQL 和便携版 MySQL，运行端无需 Docker Desktop。
 
 ## 项目结构
 
@@ -58,6 +58,8 @@ MySQL：127.0.0.1:3308
 |---|---|---|
 | 管理员 | admin | admin123456 |
 | 馆员 | librarian | user123456 |
+
+读者账号可在登录页点击“读者自助注册”创建。注册成功后系统会自动生成 `reader` 读者档案、`user_account` 登录账号，并通过 `user_account.reader_id` 绑定两者。
 
 ## Windows exe 打包
 
