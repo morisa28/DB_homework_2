@@ -60,7 +60,8 @@
     ],
     "win": {
       "target": "nsis",
-      "artifactName": "library-system-${version}.${ext}"
+      "artifactName": "library-system-${version}.${ext}",
+      "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": false,

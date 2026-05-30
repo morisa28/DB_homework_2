@@ -120,6 +120,15 @@ if (Test-Path "package-lock.json") {
 }
 
 Write-Host "==> Packaging Windows exe"
+if ([string]::IsNullOrWhiteSpace($env:ELECTRON_MIRROR)) {
+    $env:ELECTRON_MIRROR = "https://npmmirror.com/mirrors/electron/"
+}
+if ([string]::IsNullOrWhiteSpace($env:ELECTRON_BUILDER_BINARIES_MIRROR)) {
+    $env:ELECTRON_BUILDER_BINARIES_MIRROR = "https://npmmirror.com/mirrors/electron-builder-binaries/"
+}
+if ([string]::IsNullOrWhiteSpace($env:CSC_IDENTITY_AUTO_DISCOVERY)) {
+    $env:CSC_IDENTITY_AUTO_DISCOVERY = "false"
+}
 Invoke-Native "npm" @("run", "package:win")
 Pop-Location
 
