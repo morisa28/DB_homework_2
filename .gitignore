@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-electron/
+release/
+target/
+library-desktop/resources/backend/
+library-desktop/resources/runtime/
+.idea/
+.vscode/
+*.log
+.env
+uploads/
+backups/

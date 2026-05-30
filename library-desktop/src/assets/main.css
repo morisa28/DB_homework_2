@@ -1,0 +1,173 @@
+:root {
+  color: #18212f;
+  background: #f4f6f8;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 900px;
+  background: #f4f6f8;
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: #192433;
+  color: #fff;
+}
+
+.brand {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: #4f8cff;
+  font-weight: 800;
+}
+
+.brand small {
+  display: block;
+  margin-top: 4px;
+  color: #9ca8b8;
+}
+
+.menu {
+  border-right: none;
+  background: transparent;
+}
+
+.menu .el-menu-item {
+  color: #d8dee8;
+}
+
+.topbar {
+  height: 64px;
+  background: #fff;
+  border-bottom: 1px solid #e5e8ef;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.muted {
+  margin-left: 10px;
+  color: #667085;
+}
+
+.page {
+  display: grid;
+  gap: 18px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-heading h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #e5e8ef;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(17, 24, 39, 0.06);
+}
+
+.block {
+  padding: 20px;
+}
+
+.block h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.block p {
+  margin: 0;
+  color: #4b5563;
+  line-height: 1.7;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  padding: 20px;
+  display: grid;
+  gap: 10px;
+}
+
+.stat-card span {
+  color: #667085;
+}
+
+.stat-card strong {
+  font-size: 28px;
+}
+
+.pager {
+  display: flex;
+  justify-content: center;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(120deg, rgba(79, 140, 255, 0.12), rgba(21, 101, 192, 0)),
+    #f4f6f8;
+}
+
+.login-panel {
+  width: 420px;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid #e5e8ef;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(17, 24, 39, 0.12);
+  display: grid;
+  gap: 22px;
+}
+
+.login-panel h1 {
+  margin: 0 0 8px;
+}
+
+.login-panel p,
+.demo-account {
+  margin: 0;
+  color: #667085;
+  line-height: 1.6;
+}
+
+.login-panel .el-button {
+  width: 100%;
+}
