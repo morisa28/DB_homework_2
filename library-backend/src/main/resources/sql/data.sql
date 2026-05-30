@@ -2,6 +2,9 @@ SET NAMES utf8mb4;
 
 USE library_db;
 
+INSERT INTO schema_migration_history (version, description, script_name) VALUES
+('2026.05.30.001', '初始化图书管理系统数据库结构和演示数据', 'schema.sql,data.sql');
+
 INSERT INTO user_account (id, username, password, real_name, role, status) VALUES
 (1, 'admin', '$2b$10$3wbeAJ45zZxPYxX9hflyC.c2X2RdaIPU5LOVjhsvn8PoOs4DieAyq', '系统管理员', 1, 1),
 (2, 'librarian', '$2b$10$I2H.L0Aze3ocrGLq7zsCG.8XMHuRWm6vcAvrmDMnlQRqOPWHRtpfC', '值班馆员', 2, 1);
@@ -41,4 +44,3 @@ INSERT INTO borrow_record (id, borrow_no, reader_id, copy_id, operator_id, borro
 
 INSERT INTO operation_log (operator_id, operator_username, module, action, target_id, target_name, remark) VALUES
 (1, 'admin', 'SYSTEM', 'INIT_DATA', NULL, NULL, '初始化图书管理系统演示数据');
-

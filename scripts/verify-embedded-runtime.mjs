@@ -37,12 +37,19 @@ for (const token of [
   'MysqlZipUrl',
   'MysqlZipPath',
   'SkipMysqlBundle',
+  'java.security.jgss',
+  'java.instrument',
+  'jdk.unsupported',
   'resources/mysql',
   'resources/sql',
   'mysqld.exe',
   'mysqladmin.exe'
 ]) {
   assert(buildScript.includes(token), `Windows 打包脚本缺少便携 MySQL 支持: ${token}`)
+}
+
+for (const token of ['logs', 'backend.log', 'mysql.log', 'appendProcessOutput']) {
+  assert(electronMain.includes(token), `Electron 主进程缺少启动诊断日志: ${token}`)
 }
 
 const readme = read('README.md')

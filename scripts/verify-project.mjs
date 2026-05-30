@@ -22,6 +22,12 @@ const requiredFiles = [
   'library-backend/src/main/java/com/example/library/controller/HealthController.java',
   'library-backend/src/main/java/com/example/library/controller/AuthController.java',
   'library-backend/src/main/java/com/example/library/controller/BookController.java',
+  'library-backend/src/main/java/com/example/library/controller/BookCopyController.java',
+  'library-backend/src/main/java/com/example/library/controller/BorrowRecordController.java',
+  'library-backend/src/main/java/com/example/library/service/BorrowService.java',
+  'library-backend/src/main/java/com/example/library/dto/BorrowCreateDTO.java',
+  'library-backend/src/main/java/com/example/library/dto/BorrowActionDTO.java',
+  'library-backend/src/test/java/com/example/library/service/BorrowServiceTest.java',
   'library-backend/src/main/resources/application.yml',
   'library-backend/src/main/resources/sql/schema.sql',
   'library-backend/src/main/resources/sql/data.sql',
@@ -38,6 +44,7 @@ const requiredFiles = [
   'docs/04-系统实现.md',
   'docs/05-测试和评价.md',
   'docs/06-实验总结.md',
+  'docs/07-问题记录.md',
   'docs/presentation-outline.md'
 ]
 
@@ -78,13 +85,29 @@ for (const script of ['dev', 'build', 'package:win']) {
   assert(desktopPackage.scripts?.[script], `desktop package.json 缺少脚本: ${script}`)
 }
 
+const borrowController = read('library-backend/src/main/java/com/example/library/controller/BorrowRecordController.java')
+for (const endpoint of ['returnBook', 'renew', 'markLost', 'borrow(@Valid @RequestBody BorrowCreateDTO']) {
+  assert(borrowController.includes(endpoint), `BorrowRecordController 缺少借阅业务接口: ${endpoint}`)
+}
+
+const borrowService = read('library-backend/src/main/java/com/example/library/service/BorrowService.java')
+for (const token of ['@Transactional', 'COPY_BORROWED', 'COPY_AVAILABLE', 'OperationLog', 'maxBorrowCount']) {
+  assert(borrowService.includes(token), `BorrowService 缺少事务业务逻辑: ${token}`)
+}
+
+const desktopApi = read('library-desktop/src/api/index.js')
+for (const api of ['createBorrowRecord', 'returnBorrowRecord', 'renewBorrowRecord', 'markBorrowRecordLost', 'getAvailableCopies']) {
+  assert(desktopApi.includes(api), `前端 API 缺少借阅业务函数: ${api}`)
+}
+
 const docs = [
-  ['docs/01-需求分析.md', ['需求分析', '系统边界', '功能需求']],
-  ['docs/02-系统设计.md', ['系统设计', 'E-R', '逻辑结构设计', '物理结构设计']],
-  ['docs/03-数据库设计.md', ['数据库设计', '约束', '索引']],
-  ['docs/04-系统实现.md', ['系统实现', 'SQL']],
-  ['docs/05-测试和评价.md', ['测试', '性能']],
-  ['docs/06-实验总结.md', ['总结', '改进']]
+  ['docs/01-需求分析.md', ['需求分析', '系统边界', '功能需求', '还书', '续借']],
+  ['docs/02-系统设计.md', ['系统设计', 'E-R', '逻辑结构设计', '物理结构设计', '事务']],
+  ['docs/03-数据库设计.md', ['数据库设计', '约束', '索引', '借书事务']],
+  ['docs/04-系统实现.md', ['系统实现', 'SQL', 'POST /api/borrow-records']],
+  ['docs/05-测试和评价.md', ['测试', '性能', '已执行验证']],
+  ['docs/06-实验总结.md', ['总结', '改进']],
+  ['docs/07-问题记录.md', ['问题记录', 'PKG-001', 'java.security.jgss', 'java.instrument', 'jdk.unsupported', '待最终 exe 验证']]
 ]
 
 for (const [file, words] of docs) {

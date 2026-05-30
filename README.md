@@ -89,6 +89,13 @@ MySQL：127.0.0.1:3308
 
 打包后的 exe 启动时会优先使用内置 Java runtime 和便携版 MySQL。首次启动会在用户数据目录中初始化 MySQL 数据目录、执行建表和种子数据脚本，然后启动后端服务。默认内置 MySQL 端口为 `33306`，可通过环境变量 `EMBEDDED_MYSQL_PORT` 调整。
 
+如果启动时提示“后端未就绪”或“内置 MySQL 启动失败”，优先查看诊断日志：
+
+```text
+%APPDATA%\library-desktop\logs\backend.log
+%APPDATA%\library-desktop\logs\mysql.log
+```
+
 ## 运行端依赖
 
 正常执行完整打包脚本后，运行端无需 Docker Desktop，也不需要用户手动安装 Java 或 MySQL。仍需注意：
@@ -113,7 +120,7 @@ docker compose config --quiet
 
 ## 课程文档
 
-`docs/` 中提供与课程截图要求匹配的文档初稿：
+`docs/` 中提供与课程截图要求匹配的课程文档：
 
 - `01-需求分析.md`
 - `02-系统设计.md`
@@ -121,4 +128,5 @@ docker compose config --quiet
 - `04-系统实现.md`
 - `05-测试和评价.md`
 - `06-实验总结.md`
+- `07-问题记录.md`
 - `presentation-outline.md`

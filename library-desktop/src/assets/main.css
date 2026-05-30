@@ -90,6 +90,12 @@ body {
   font-size: 24px;
 }
 
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .panel {
   background: #fff;
   border: 1px solid #e5e8ef;
@@ -135,6 +141,12 @@ body {
 .pager {
   display: flex;
   justify-content: center;
+}
+
+.option-extra {
+  float: right;
+  color: #8a94a6;
+  font-size: 12px;
 }
 
 .login-page {

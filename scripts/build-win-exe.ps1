@@ -67,7 +67,7 @@ if (-not $SkipRuntimeBundle) {
                 Remove-Item $RuntimeResources -Recurse -Force
             }
             Invoke-Native $Jlink @(
-                "--add-modules", "java.base,java.desktop,java.logging,java.management,java.naming,java.net.http,java.sql,jdk.crypto.ec",
+                "--add-modules", "java.base,java.desktop,java.instrument,java.logging,java.management,java.naming,java.net.http,java.security.jgss,java.sql,jdk.crypto.ec,jdk.unsupported",
                 "--output", $RuntimeResources,
                 "--strip-debug",
                 "--no-man-pages",

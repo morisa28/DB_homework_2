@@ -12,8 +12,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
       - name: Verify scaffold
         run: node scripts/verify-project.mjs
+      - name: Verify embedded runtime metadata
+        run: node scripts/verify-embedded-runtime.mjs
       - name: Compose config
         run: docker compose config --quiet
-
+      - name: Backend tests
+        working-directory: library-backend
+        run: mvn -B test
+      - name: Desktop build
+        working-directory: library-desktop
+        run: |
+          npm ci
+          npm run build

@@ -33,6 +33,40 @@ function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+function logDirectory() {
+  const dir = path.join(app.getPath('userData'), 'logs')
+  fs.mkdirSync(dir, { recursive: true })
+  return dir
+}
+
+function logFilePath(fileName) {
+  return path.join(logDirectory(), fileName)
+}
+
+function appendLog(fileName, message) {
+  try {
+    fs.appendFileSync(logFilePath(fileName), message, 'utf8')
+  } catch {
+    // Logging must never prevent the app from starting.
+  }
+}
+
+function appendProcessOutput(child, fileName, label) {
+  appendLog(fileName, `\n[${new Date().toISOString()}] START ${label} pid=${child.pid ?? 'unknown'}\n`)
+  child.stdout?.on('data', (data) => {
+    appendLog(fileName, data.toString())
+  })
+  child.stderr?.on('data', (data) => {
+    appendLog(fileName, data.toString())
+  })
+  child.on('error', (error) => {
+    appendLog(fileName, `\n[${new Date().toISOString()}] ERROR ${error.stack || error.message}\n`)
+  })
+  child.on('exit', (code, signal) => {
+    appendLog(fileName, `\n[${new Date().toISOString()}] EXIT code=${code ?? ''} signal=${signal ?? ''}\n`)
+  })
+}
+
 function mysqlPath(value) {
   return value.replace(/\\/g, '/')
 }
@@ -55,6 +89,9 @@ function runCommand(command, args, options = {}) {
       windowsHide: true,
       stdio: ['pipe', 'pipe', 'pipe']
     })
+    if (options.logName) {
+      appendProcessOutput(child, options.logName, options.label ?? path.basename(command))
+    }
     let stdout = ''
     let stderr = ''
     let settled = false
@@ -188,14 +225,17 @@ async function startEmbeddedMysql() {
 
   if (!initialized) {
     await runCommand(binaries.mysqld, [`--defaults-file=${configFile}`, '--initialize-insecure', '--console'], {
-      timeoutMs: 120000
+      timeoutMs: 120000,
+      logName: 'mysql.log',
+      label: 'mysqld initialize'
     })
   }
 
   mysqlProcess = spawn(binaries.mysqld, [`--defaults-file=${configFile}`, '--console'], {
-    stdio: 'ignore',
+    stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true
   })
+  appendProcessOutput(mysqlProcess, 'mysql.log', 'mysqld server')
   mysqlProcess.on('exit', () => {
     mysqlProcess = null
   })
@@ -257,6 +297,8 @@ function waitForBackend(timeoutMs = 30000) {
 function startBackend(databaseEnv = {}) {
   const jar = backendJarPath()
   const java = findJavaExecutable()
+  appendLog('backend.log', `\n[${new Date().toISOString()}] Launching backend on port ${process.env.SERVER_PORT || '18080'}\n`)
+  appendLog('backend.log', `java=${java}\njar=${jar}\n`)
   backendProcess = spawn(java, ['-jar', jar], {
     env: {
       ...process.env,
@@ -267,9 +309,10 @@ function startBackend(databaseEnv = {}) {
       JWT_SECRET: process.env.JWT_SECRET || 'library-demo-jwt-secret-at-least-32-bytes-2026',
       CORS_ALLOWED_ORIGINS: process.env.CORS_ALLOWED_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173,file://*'
     },
-    stdio: 'ignore',
+    stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true
   })
+  appendProcessOutput(backendProcess, 'backend.log', 'spring boot backend')
   backendProcess.on('exit', () => {
     backendProcess = null
   })
@@ -296,7 +339,7 @@ async function createWindow() {
       type: 'warning',
       title: '后端未就绪',
       message: error.message,
-      detail: '开发模式可使用 Docker MySQL 或本机 MySQL；打包模式会优先使用内置 Java runtime 和便携版 MySQL。'
+      detail: `开发模式可使用 Docker MySQL 或本机 MySQL；打包模式会优先使用内置 Java runtime 和便携版 MySQL。\n\n诊断日志目录：${logDirectory()}`
     })
   }
 

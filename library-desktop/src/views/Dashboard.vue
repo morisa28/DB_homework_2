@@ -23,8 +23,8 @@
       </section>
     </div>
     <section class="panel block">
-      <h2>框架说明</h2>
-      <p>当前版本提供登录鉴权、图书分页、读者分页、借阅记录查询和课程文档初稿。后续可继续扩展借书、还书、续借、逾期处理和统计报表。</p>
+      <h2>系统说明</h2>
+      <p>当前版本提供登录鉴权、图书分页、读者分页、借阅记录查询、借书、还书、续借、遗失处理和本地 exe 打包链路。</p>
     </section>
   </div>
 </template>
@@ -59,4 +59,3 @@ async function load() {
 
 onMounted(load)
 </script>
-
